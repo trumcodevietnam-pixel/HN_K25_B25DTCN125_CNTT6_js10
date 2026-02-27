@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <script>
+      const generateRankingReport = (minMatches, players) => {
+        console.log("XẾP HẠNG ĐỘI BÓNG (từ minMatches trở lên)\n");
+        const filtered = players
+          .map((player, index) => ({ ...player, originalIndex: index }))
+          .filter((player) => player.matches >= minMatches);
+        const rankedData = filtered.map((player) => {
+          const performanceScore = Number(
+            ((player.goals + player.assists) / player.matches).toFixed(2),
+          );
+          const efficiencyScore = Number(
+            (
+              performanceScore -
+              (player.yellowCards / player.matches) * 10
+            ).toFixed(2),
+          );
+          return {
+            ...player,
+            performanceScore,
+            efficiencyScore,
+          };
+        });
+
+        rankedData.sort((a, b) => {
+          if (b.efficiencyScore !== a.efficiencyScore)
+            return b.efficiencyScore - a.efficiencyScore;
+
+          if (b.performanceScore !== a.performanceScore)
+            return b.performanceScore - a.performanceScore;
+
+          if (b.goals !== a.goals) return b.goals - a.goals;
+
+          return a.originalIndex - b.originalIndex;
+        });
+
+        rankedData.forEach((player, index) => {
+          console.log(
+            `${index + 1}. ${player.name} - Efficiency: ${player.efficiencyScore.toFixed(2)} | ` +
+              `Performance: ${player.performanceScore.toFixed(2)} | Goals: ${player.goals}`,
+          );
+          console.log("");
+        });
+
+        console.log(`Tổng số cầu thủ xếp hạng: ${rankedData.length}`);
+
+        if (rankedData.length > 0) {
+          console.log(`Cầu thủ xuất sắc nhất: ${rankedData[0].name}`);
+
+          const top3 = rankedData.slice(0, 3);
+          const avgEfficiency = (
+            top3.reduce((sum, p) => sum + p.efficiencyScore, 0) / top3.length
+          ).toFixed(2);
+
+          console.log(`Trung bình efficiency top 3: ${avgEfficiency}`);
+        }
+      };
+    </script>
+  </body>
+</html>
